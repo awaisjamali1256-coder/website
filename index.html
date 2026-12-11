@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find helpful starting points for NBA schedules, scores and player news.">
+  <title>CourtPulse Guide | Your basketball starting point</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #172033; background: #f4f7fb; }
+    header, main, footer { max-width: 900px; margin: auto; padding: 20px; }
+    header { background: #172b4d; color: white; max-width: none; }
+    header div { max-width: 900px; margin: auto; }
+    input, button { font: inherit; padding: 10px; }
+    input { width: min(95%, 500px); }
+    .card, .ad { background: white; padding: 18px; margin: 14px 0; border-radius: 8px; }
+    .ad { border: 1px dashed #899; min-height: 90px; }
+    .consent { position: fixed; bottom: 0; left: 0; right: 0; background: #172b4d; color: white; padding: 16px; }
+    .consent a { color: #fff; }
+    button { cursor: pointer; margin: 4px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header><div>
+    <h1>CourtPulse Guide</h1>
+    <p>A clear starting point for basketball fans.</p>
+  </div></header>
+
+  <main>
+    <h2>Find a guide</h2>
+    <p>This starter provides guidance, not live scores or news.</p>
+    <label for="search">Search topics</label><br>
+    <input id="search" type="search" placeholder="Try scores or trades">
+
+    <div id="guides">
+      <article class="card">
+        <h3>Find a game schedule</h3>
+        <p>Check the NBA's official schedule or your team's official site for dates and broadcast details.</p>
+      </article>
+      <article class="card">
+        <h3>Check scores and results</h3>
+        <p>Use an official league or team source for current scores and game status.</p>
+      </article>
+      <article class="card">
+        <h3>Understand trade rumors</h3>
+        <p>Compare reports, check publication dates and distinguish speculation from confirmed transactions.</p>
+      </article>
+      <article class="card">
+        <h3>Follow player news</h3>
+        <p>Look for team announcements and reputable reporting before sharing an update.</p>
+      </article>
+    </div>
+    <p id="empty" hidden>No matching guides yet.</p>
+
+    <!-- AdSense slot: replace both placeholders after approval. -->
+    <aside class="ad" aria-label="Advertisement">
+      <small>Advertisement</small>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-REPLACE_WITH_PUBLISHER_ID"
+           data-ad-slot="REPLACE_WITH_SLOT_ID"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </aside>
+  </main>
+
+  <footer>
+    <p>CourtPulse Guide is an independent resource.</p>
+    <a href="privacy-policy.html">Privacy policy</a> |
+    <button id="settings" type="button">Cookie choices</button>
+  </footer>
+
+  <div id="consent" class="consent" role="region"
+       aria-label="Cookie consent" hidden>
+    <p>With your permission, we load Google ads, which may use cookies.
+      See our <a href="privacy-policy.html">privacy policy</a>.</p>
+    <button id="accept" type="button">Accept</button>
+    <button id="reject" type="button">Reject</button>
+  </div>
+
+  <script>
+    const key = "courtpulse-ad-consent";
+    const banner = document.getElementById("consent");
+    let adsStarted = false;
+
+    function loadAds() {
+      if (adsStarted) return;
+      adsStarted = true;
+      const script = document.createElement("script");
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-REPLACE_WITH_PUBLISHER_ID";
+      script.onload = () => {
+        document.querySelectorAll("ins.adsbygoogle").forEach(() => {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        });
+      };
+      document.head.appendChild(script);
+    }
+
+    function saveChoice(choice) {
+      localStorage.setItem(key, choice);
+      banner.hidden = true;
+      if (choice === "accept") loadAds();
+      else if (adsStarted) location.reload();
+    }
+
+    document.getElementById("accept").onclick = () => saveChoice("accept");
+    document.getElementById("reject").onclick = () => saveChoice("reject");
+    document.getElementById("settings").onclick = () => { banner.hidden = false; };
+
+    const choice = localStorage.getItem(key);
+    if (choice === "accept") loadAds();
+    else if (choice !== "reject") banner.hidden = false;
+
+    document.getElementById("search").addEventListener("input", event => {
+      const query = event.target.value.toLowerCase().trim();
+      let count = 0;
+      document.querySelectorAll("#guides article").forEach(card => {
+        const match = card.textContent.toLowerCase().includes(query);
+        card.hidden = !match;
+        if (match) count++;
+      });
+      document.getElementById("empty").hidden = count > 0;
+    });
+  </script>
+</body>
+</html>
